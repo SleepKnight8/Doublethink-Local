@@ -17,6 +17,7 @@ let playerIndexCheck = false;
 let seedCheck = false;
 let chipsCheck = false;
 let ChipAmountCheck = false;
+let firstround = true;
 /////////////////////////////////////////////////////
 
 if (localStorage.getItem("seed") !== null) {
@@ -64,6 +65,7 @@ function Play(){
     seed = Number(document.getElementById("game-seed").value);
     playerIndex = Number(document.getElementById("player-index").value);
 
+
     // PLAYER INDEX CHECK
     playerIndexCheck =
     document.getElementById("player-index").value.trim() !== "" &&
@@ -84,6 +86,21 @@ function Play(){
 
     if (!seedCheck) {
         alert("Invalid Game Seed. Enter a positive integer.");
+        return;
+    }
+
+    if (firstround) {
+        firstround = false;
+
+        round++;
+        localStorage.setItem("seed", seed);
+        localStorage.setItem("round", round);
+        document.getElementById("round").innerHTML = round;
+
+        let shuffledDeck = Shuffle([...deck], seed + round);
+        let playerCards = CardDrawer(shuffledDeck);
+
+        DisplayCards(playerCards);
         return;
     }
 
@@ -143,31 +160,9 @@ function Play(){
         document.getElementById("round").innerHTML = round;
 
 
-        // DRAW CARDS
         let shuffledDeck = Shuffle([...deck], seed + round);
         let playerCards = CardDrawer(shuffledDeck);
-
-        let cards = document.getElementById("player-cards");
-        cards.innerHTML = "";
-
-        playerCards.forEach(card => {
-            let suit = card.slice(-1);
-            let value = card.slice(0, -1);
-
-            let div = document.createElement("div");
-            div.className = "playing-card";
-
-            if (suit === "♥" || suit === "♦") {
-                div.classList.add("red");
-            }
-
-            div.innerHTML = `
-                <span class="card-value">${value}</span>
-                <span class="card-suit">${suit}</span>
-            `;
-
-            cards.appendChild(div);
-        });
+        DisplayCards(playerCards);
     }
 }
 
@@ -176,10 +171,12 @@ function Reset() {
     localStorage.removeItem("PlayerIndex");
     localStorage.removeItem("chips");
     localStorage.removeItem("round");
+    localStorage.removeItem("firstround");
 
     round = 0;
     seed = 0;
     playerIndex = 0;
+    firstround = true;
 
     chips.innerHTML = 50;
     document.getElementById("round").innerHTML = 0;
@@ -199,4 +196,28 @@ function Reset() {
         <div class="playing-card"></div>
         <div class="playing-card red"></div>
     `;
+}
+
+function DisplayCards(playerCards) {
+    let cards = document.getElementById("player-cards");
+    cards.innerHTML = "";
+
+    playerCards.forEach(card => {
+        let suit = card.slice(-1);
+        let value = card.slice(0, -1);
+
+        let div = document.createElement("div");
+        div.className = "playing-card";
+
+        if (suit === "♥" || suit === "♦") {
+            div.classList.add("red");
+        }
+
+        div.innerHTML = `
+            <span class="card-value">${value}</span>
+            <span class="card-suit">${suit}</span>
+        `;
+
+        cards.appendChild(div);
+    });
 }
