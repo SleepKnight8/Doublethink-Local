@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#090909">
+
+    <title>DOUBLETHINK</title>
+
+    <!-- THEMES -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/gh/SleepKnight8/SleepKnight8_Themes/themes.css">
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://cdn.jsdelivr.net/gh/SleepKnight8/SleepKnight8_Themes/themes.js"
+            defer></script>
+</head>
+
+<body>
+
+<main class="game-container">
+
+    <!-- HEADER -->
+    <header class="game-header">
+
+        <div class="theme-controls">
+
+            <button id="yellowMode" onclick="setTheme('yellow')">
+                🟡
+            </button>
+
+            <button id="purpleMode" onclick="setTheme('purple')">
+                🟣
+            </button>
+
+        </div>
+
+        <div class="brand">
+            <h1>DOUBLETHINK</h1>
+            <p>Local Edition</p>
+        </div>
+
+    </header>
+
+
+    <!-- GAME PANEL -->
+    <div class="game-panel">
+
+        <!-- PLAYER SETTINGS -->
+<section class="player-settings">
+    <button id="reset-game" onclick="Reset()">RESET GAME</button>
+    <h2>YOUR PLAYER INDEX</h2>
+
+    <input
+        type="number"
+        id="player-index"
+        placeholder="Enter your player number"
+        min="1"
+        max="10"
+        step="1"
+    >
+
+</section>
+        <h2 class="seed-heading">GAME SEED</h2>
+
+    <input
+        type="number"
+        id="game-seed"
+        placeholder="Enter game seed"
+        min = 1
+        step="1"
+    >
+
+
+        <!-- TRACKERS -->
+        <section class="trackers">
+
+            <div class="tracker">
+                <span class="tracker-label">ROUND</span>
+                <strong id="round">0</strong>
+            </div>
+
+            <div class="tracker cash-tracker">
+                <span class="tracker-label">YOUR CHIPS</span>
+                <strong id="cash">50</strong>
+            </div>
+
+            <div class="tracker">
+                <span class="tracker-label">TARGET</span>
+                <strong>1000</strong>
+            </div>
+
+        </section>
+
+
+        <!-- ROUND RESULT -->
+        <section class="chip-adjustment">
+
+            <div class="adjustment-heading">
+                <h2>ROUND RESULT</h2>
+                <span>SET YOUR RESULT</span>
+            </div>
+
+            <div class="adjustment-controls">
+
+                <input
+                    type="number"
+                    id="chip-amount"
+                    placeholder="Enter amount"
+                    min="0"
+                    step="1"
+                >
+
+                <div class="result-options">
+
+                    <label class="result-option win-option">
+                        <input type="radio" name="result" value="win">
+                        <span>WIN</span>
+                    </label>
+
+                    <label class="result-option lose-option">
+                        <input type="radio" name="result" value="lose">
+                        <span>LOSE</span>
+                    </label>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- PLAYER AREA -->
+        <section class="player-area">
+
+            <div class="section-heading">
+                <h2>YOUR HAND</h2>
+                <span>5 CARDS</span>
+            </div>
+
+            <div class="card-container" id="player-cards">
+
+                <div class="playing-card red">
+                </div>
+
+                <div class="playing-card">
+                </div>
+
+                <div class="playing-card red">
+                </div>
+
+                <div class="playing-card">
+                </div>
+
+                <div class="playing-card red">
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- NEXT ROUND -->
+        <section class="next-round-section">
+
+            <button id="next-round" class="next-round-button" type="button" onclick="Play()">
+                NEXT ROUND →
+            </button>
+
+        </section>
+
+    </div>
+
+
+    <!-- FOOTER -->
+    <footer class="game-footer">
+
+        <h2 class="footer-heading">The Best Developer</h2>
+
+        <div class="footer-account">
+
+            <a href="https://github.com/SleepKnight8"
+               target="_blank"
+               rel="noopener noreferrer">
+                SleepKnight8
+            </a>
+
+        </div>
+
+        <div class="copyright">
+            © 2026 SleepKnight8. All rights reserved.
+        </div>
+
+    </footer>
+
+</main>
+<script src="index.js"></script>
+</body>
+</html>
