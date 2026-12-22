@@ -36,10 +36,18 @@ if (localStorage.getItem("round") !== null) {
     round = Number(localStorage.getItem("round"));
     document.getElementById("round").innerHTML = round;
 }
+if (localStorage.getItem("firstround") !== null) {
+    firstround = localStorage.getItem("firstround") === "true";
+}
+let savedCards = localStorage.getItem("playerCards");
+
+if (savedCards !== null) {
+    DisplayCards(JSON.parse(savedCards));
+}
 
 function Shuffle(list, seed) {
     for (let i = list.length - 1; i > 0; i--) {
-
+    //// a test
         let x = Math.sin(seed++) * 10000;
         let random = x - Math.floor(x);
 
@@ -91,14 +99,16 @@ function Play(){
 
     if (firstround) {
         firstround = false;
+        localStorage.setItem("firstround", "false");
 
         round++;
         localStorage.setItem("seed", seed);
         localStorage.setItem("round", round);
         document.getElementById("round").innerHTML = round;
 
-        let shuffledDeck = Shuffle([...deck], seed + round);
+        let shuffledDeck = Shuffle([...deck], seed + (round/100));
         let playerCards = CardDrawer(shuffledDeck);
+        localStorage.setItem("playerCards", JSON.stringify(playerCards));
 
         DisplayCards(playerCards);
         return;
@@ -160,8 +170,10 @@ function Play(){
         document.getElementById("round").innerHTML = round;
 
 
-        let shuffledDeck = Shuffle([...deck], seed + round);
+        let shuffledDeck = Shuffle([...deck], seed + (round/100));
         let playerCards = CardDrawer(shuffledDeck);
+        localStorage.setItem("playerCards", JSON.stringify(playerCards));
+
         DisplayCards(playerCards);
     }
 }
@@ -172,6 +184,7 @@ function Reset() {
     localStorage.removeItem("chips");
     localStorage.removeItem("round");
     localStorage.removeItem("firstround");
+    localStorage.removeItem("playerCards");
 
     round = 0;
     seed = 0;
