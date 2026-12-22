@@ -355,6 +355,30 @@ button {
     text-align: center;
 }
 
+#note {
+
+    width: 100%;
+
+    min-height: 80px;
+
+    max-height: 250px;
+
+    padding: 14px;
+
+    border: none;
+
+    outline: none;
+
+    border-radius: 10px;
+
+    font-size: 1rem;
+
+    resize: vertical;
+
+    margin-top: 15px;
+
+}
+
 /* =========================
    FOOTER
 ========================= */
