@@ -1,24 +1,29 @@
+
 const deck = [
-  "A♠", "2♠", "3♠", "4♠", "5♠", "6♠", "7♠", "8♠", "9♠", "10♠", "J♠", "Q♠", "K♠",
-  "A♥", "2♥", "3♥", "4♥", "5♥", "6♥", "7♥", "8♥", "9♥", "10♥", "J♥", "Q♥", "K♥",
-  "A♦", "2♦", "3♦", "4♦", "5♦", "6♦", "7♦", "8♦", "9♦", "10♦", "J♦", "Q♦", "K♦",
-  "A♣", "2♣", "3♣", "4♣", "5♣", "6♣", "7♣", "8♣", "9♣", "10♣", "J♣", "Q♣", "K♣"
+    "A♠", "2♠", "3♠", "4♠", "5♠", "6♠", "7♠", "8♠", "9♠", "10♠", "J♠", "Q♠", "K♠",
+    "A♥", "2♥", "3♥", "4♥", "5♥", "6♥", "7♥", "8♥", "9♥", "10♥", "J♥", "Q♥", "K♥",
+    "A♦", "2♦", "3♦", "4♦", "5♦", "6♦", "7♦", "8♦", "9♦", "10♦", "J♦", "Q♦", "K♦",
+    "A♣", "2♣", "3♣", "4♣", "5♣", "6♣", "7♣", "8♣", "9♣", "10♣", "J♣", "Q♣", "K♣"
 ];
 
+const RANK_MAP = {
+    '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8,
+    '9': 9, '10': 10, 'J': 11, 'Q': 12, 'K': 13, 'A': 14
+};
+
 let round = 0;
-
-let seed = Number(document.getElementById("game-seed").value);
-
-let playerIndex = Number(document.getElementById("player-index").value);
-
+let seed = 0;
+let playerIndex = 0;
 let chips = document.getElementById("cash");
-////////////////////////////////////////////////////
+let HandPower;
+
 let playerIndexCheck = false;
 let seedCheck = false;
 let chipsCheck = false;
 let ChipAmountCheck = false;
 let firstround = true;
-/////////////////////////////////////////////////////
+
+// RESTORE SAVED DATA
 
 if (localStorage.getItem("seed") !== null) {
     document.getElementById("game-seed").value = localStorage.getItem("seed");
@@ -36,18 +41,23 @@ if (localStorage.getItem("round") !== null) {
     round = Number(localStorage.getItem("round"));
     document.getElementById("round").innerHTML = round;
 }
+
 if (localStorage.getItem("firstround") !== null) {
     firstround = localStorage.getItem("firstround") === "true";
 }
+
 let savedCards = localStorage.getItem("playerCards");
 
 if (savedCards !== null) {
-    DisplayCards(JSON.parse(savedCards));
+    let playerCards = JSON.parse(savedCards);
+    DisplayCards(playerCards);
+    HandEval(playerCards);
 }
+
+// SHUFFLE
 
 function Shuffle(list, seed) {
     for (let i = list.length - 1; i > 0; i--) {
-    //// a test
         let x = Math.sin(seed++) * 10000;
         let random = x - Math.floor(x);
 
@@ -57,8 +67,9 @@ function Shuffle(list, seed) {
     }
 
     return list;
-
 }
+
+// DRAW CARDS
 
 function CardDrawer(deck) {
     localStorage.setItem("PlayerIndex", playerIndex);
@@ -68,29 +79,31 @@ function CardDrawer(deck) {
     return deck.slice(start, start + 5);
 }
 
+// PLAY
 
-function Play(){
+function Play() {
     seed = Number(document.getElementById("game-seed").value);
     playerIndex = Number(document.getElementById("player-index").value);
 
-
     // PLAYER INDEX CHECK
+
     playerIndexCheck =
-    document.getElementById("player-index").value.trim() !== "" &&
-    playerIndex >= 1 &&
-    playerIndex <= 10 &&
-    Number.isInteger(playerIndex);
+        document.getElementById("player-index").value.trim() !== "" &&
+        playerIndex >= 1 &&
+        playerIndex <= 10 &&
+        Number.isInteger(playerIndex);
 
     if (!playerIndexCheck) {
         alert("Invalid Player Index. Enter a number between 1 and 10.");
         return;
-}
+    }
 
     // SEED CHECK
+
     seedCheck =
-    document.getElementById("game-seed").value.trim() !== "" &&
-    Number.isInteger(seed) &&
-    seed >= 1;
+        document.getElementById("game-seed").value.trim() !== "" &&
+        Number.isInteger(seed) &&
+        seed >= 1;
 
     if (!seedCheck) {
         alert("Invalid Game Seed. Enter a positive integer.");
@@ -106,30 +119,37 @@ function Play(){
         localStorage.setItem("round", round);
         document.getElementById("round").innerHTML = round;
 
-        let shuffledDeck = Shuffle([...deck], seed + (round/100));
+        let shuffledDeck = Shuffle([...deck], seed + (round / 100));
         let playerCards = CardDrawer(shuffledDeck);
+
         localStorage.setItem("playerCards", JSON.stringify(playerCards));
 
         DisplayCards(playerCards);
+        HandEval(playerCards);
         return;
     }
 
     // CHIPS CHECK
-    chipsCheck = chips.innerHTML.trim() !== "" &&
-                 Number(chips.innerHTML) >= 0 &&
-                 Number.isFinite(Number(chips.innerHTML));
+
+    chipsCheck =
+        chips.innerHTML.trim() !== "" &&
+        Number(chips.innerHTML) >= 0 &&
+        Number.isFinite(Number(chips.innerHTML));
 
     // CHIP AMOUNT CHECK
+
     ChipAmountCheck =
         document.getElementById("chip-amount").value.trim() !== "" &&
         Number.isInteger(Number(document.getElementById("chip-amount").value)) &&
         Number(document.getElementById("chip-amount").value) > 0;
+
     if (!ChipAmountCheck) {
         alert("Invalid chip amount. Enter a positive integer.");
         return;
     }
 
     // ALL CHECKS
+
     if (playerIndexCheck && seedCheck && chipsCheck && ChipAmountCheck) {
 
         let result = document.querySelector('input[name="result"]:checked');
@@ -149,15 +169,16 @@ function Play(){
         }
 
         if (currentChips <= 0) {
-            currentChips -= amount;
             chips.innerHTML = currentChips;
-            alert("You Lost\nClick reset to start a new game")
+            localStorage.setItem("chips", currentChips);
+            alert("You Lost\nClick reset to start a new game");
             return;
         }
-        if (currentChips >= 1000){
-            currentChips += amount;
+
+        if (currentChips >= 1000) {
             chips.innerHTML = currentChips;
-            alert("You Won\nClick reset to start a new game")
+            localStorage.setItem("chips", currentChips);
+            alert("You Won\nClick reset to start a new game");
             return;
         }
 
@@ -169,14 +190,17 @@ function Play(){
         localStorage.setItem("round", round);
         document.getElementById("round").innerHTML = round;
 
-
-        let shuffledDeck = Shuffle([...deck], seed + (round/100));
+        let shuffledDeck = Shuffle([...deck], seed + (round / 100));
         let playerCards = CardDrawer(shuffledDeck);
+
         localStorage.setItem("playerCards", JSON.stringify(playerCards));
 
         DisplayCards(playerCards);
+        HandEval(playerCards);
     }
 }
+
+// RESET
 
 function Reset() {
     localStorage.removeItem("seed");
@@ -185,14 +209,17 @@ function Reset() {
     localStorage.removeItem("round");
     localStorage.removeItem("firstround");
     localStorage.removeItem("playerCards");
+    localStorage.removeItem("HandPower");
 
     round = 0;
     seed = 0;
     playerIndex = 0;
+    HandPower = 0;
     firstround = true;
 
     chips.innerHTML = 50;
     document.getElementById("round").innerHTML = 0;
+    document.getElementById("HandP").innerHTML = 0;
 
     document.getElementById("game-seed").value = "";
     document.getElementById("player-index").value = "";
@@ -210,6 +237,8 @@ function Reset() {
         <div class="playing-card red"></div>
     `;
 }
+
+// DISPLAY CARDS
 
 function DisplayCards(playerCards) {
     let cards = document.getElementById("player-cards");
@@ -233,4 +262,62 @@ function DisplayCards(playerCards) {
 
         cards.appendChild(div);
     });
+}
+
+// POKER HAND TYPE
+
+function getPokerHandType(hand) {
+    if (!Array.isArray(hand) || hand.length !== 5) {
+        throw new Error('Hand must contain exactly 5 cards.');
+    }
+
+    const ranks = hand
+        .map(card => RANK_MAP[card.slice(0, -1)])
+        .sort((a, b) => b - a);
+
+    const suits = hand.map(card => card.slice(-1));
+
+    const counts = {};
+    for (const r of ranks) {
+        counts[r] = (counts[r] || 0) + 1;
+    }
+
+    const freq = Object.values(counts).sort((a, b) => b - a);
+
+    const isFlush = new Set(suits).size === 1;
+    const isStraight = freq.length === 5 && (ranks[0] - ranks[4] === 4);
+
+    if (isFlush && isStraight) return 9;
+    if (freq[0] === 4) return 8;
+    if (freq[0] === 3 && freq[1] === 2) return 7;
+    if (isFlush) return 6;
+    if (isStraight) return 5;
+    if (freq[0] === 3) return 4;
+    if (freq[0] === 2 && freq[1] === 2) return 3;
+    if (freq[0] === 2) return 2;
+
+    return 1;
+}
+
+// HAND EVALUATION
+
+function HandEval(hand = JSON.parse(localStorage.getItem("playerCards"))) {
+
+    if (!hand) {
+        alert("No cards available.");
+        return;
+    }
+
+    let A = getPokerHandType(hand);
+    let B = 100;
+
+    let C = hand.reduce((sum, card) => {
+        return sum + RANK_MAP[card.slice(0, -1)];
+    }, 0);
+
+    HandPower = (A * B) + C;
+
+    localStorage.setItem("HandPower", HandPower);
+
+    document.getElementById("HandP").innerHTML = `Hand Power: ${HandPower}`;
 }
