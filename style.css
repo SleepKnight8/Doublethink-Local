@@ -351,6 +351,9 @@ button {
     color: #090909;
 }
 
+.next-round-section h4 {
+    text-align: center;
+}
 
 /* =========================
    FOOTER
