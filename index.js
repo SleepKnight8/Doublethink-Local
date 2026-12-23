@@ -16,12 +16,14 @@ let seed = 0;
 let playerIndex = 0;
 let chips = document.getElementById("cash");
 let HandPower;
+let playerCards;
 
 let playerIndexCheck = false;
 let seedCheck = false;
 let chipsCheck = false;
 let ChipAmountCheck = false;
 let firstround = true;
+let HideInfo = false;
 
 // RESTORE SAVED DATA
 
@@ -46,10 +48,14 @@ if (localStorage.getItem("firstround") !== null) {
     firstround = localStorage.getItem("firstround") === "true";
 }
 
+if (localStorage.getItem("HideInfoStat") !== null){
+    HideInfo = localStorage.getItem("HideInfoStat") === false;
+}
+
 let savedCards = localStorage.getItem("playerCards");
 
 if (savedCards !== null) {
-    let playerCards = JSON.parse(savedCards);
+    playerCards = JSON.parse(savedCards);
     DisplayCards(playerCards);
     HandEval(playerCards);
 }
@@ -320,4 +326,26 @@ function HandEval(hand = JSON.parse(localStorage.getItem("playerCards"))) {
     localStorage.setItem("HandPower", HandPower);
 
     document.getElementById("HandP").innerHTML = `Hand Power: ${HandPower}`;
+}
+
+function HideHand() {
+    localStorage.setItem("HideInfoStat", HideInfo);
+    if (HideInfo === false){
+        document.getElementById("player-cards").innerHTML = `
+            <div class="playing-card red"></div>
+            <div class="playing-card"></div>
+            <div class="playing-card red"></div>
+            <div class="playing-card"></div>
+            <div class="playing-card red"></div>
+        `;
+        document.getElementById("HandP").innerHTML = "Hand Power: ";
+        console.log(playerCards);
+        HideInfo = true;
+    }
+    else{
+        DisplayCards(playerCards);
+        document.getElementById("HandP").innerHTML = `Hand Power: ${HandPower}`;
+        console.log(playerCards);
+        HideInfo = false;
+    }
 }
