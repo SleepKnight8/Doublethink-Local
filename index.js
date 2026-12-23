@@ -24,6 +24,9 @@ let chipsCheck = false;
 let ChipAmountCheck = false;
 let firstround = true;
 let HideInfo = false;
+let hideCheck = false;
+
+// localStorage.setItem("HideInfoStat", HideInfo);
 
 // RESTORE SAVED DATA
 
@@ -48,9 +51,8 @@ if (localStorage.getItem("firstround") !== null) {
     firstround = localStorage.getItem("firstround") === "true";
 }
 
-if (localStorage.getItem("HideInfoStat") !== null){
-    HideInfo = localStorage.getItem("HideInfoStat") === false;
-}
+hideCheck = localStorage.getItem("hideCheck") === "true" && round > 0;
+HideInfo = localStorage.getItem("HideInfo") === "true";
 
 let savedCards = localStorage.getItem("playerCards");
 
@@ -58,6 +60,11 @@ if (savedCards !== null) {
     playerCards = JSON.parse(savedCards);
     DisplayCards(playerCards);
     HandEval(playerCards);
+    if (HideInfo && hideCheck) {
+        HideHand();
+    } else {
+        DisplayCards(playerCards);
+    }
 }
 
 // SHUFFLE
@@ -117,20 +124,27 @@ function Play() {
     }
 
     if (firstround) {
+        hideCheck = true;
         firstround = false;
         localStorage.setItem("firstround", "false");
 
         round++;
+        hideCheck = round > 0;
+        localStorage.setItem("hideCheck", hideCheck);
         localStorage.setItem("seed", seed);
         localStorage.setItem("round", round);
         document.getElementById("round").innerHTML = round;
 
         let shuffledDeck = Shuffle([...deck], seed + (round / 100));
-        let playerCards = CardDrawer(shuffledDeck);
+        playerCards = CardDrawer(shuffledDeck);
+
+        HideInfo = false;
+        localStorage.setItem("HideInfo", false);
 
         localStorage.setItem("playerCards", JSON.stringify(playerCards));
 
         DisplayCards(playerCards);
+
         HandEval(playerCards);
         return;
     }
@@ -192,12 +206,17 @@ function Play() {
         localStorage.setItem("chips", currentChips);
 
         round++;
+        hideCheck = round > 0;
+        localStorage.setItem("hideCheck", hideCheck);
         localStorage.setItem("seed", seed);
         localStorage.setItem("round", round);
         document.getElementById("round").innerHTML = round;
 
         let shuffledDeck = Shuffle([...deck], seed + (round / 100));
-        let playerCards = CardDrawer(shuffledDeck);
+        playerCards = CardDrawer(shuffledDeck);
+
+        HideInfo = false;
+        localStorage.setItem("HideInfo", false);
 
         localStorage.setItem("playerCards", JSON.stringify(playerCards));
 
@@ -216,12 +235,16 @@ function Reset() {
     localStorage.removeItem("firstround");
     localStorage.removeItem("playerCards");
     localStorage.removeItem("HandPower");
+    localStorage.removeItem("hideCheck");
+    localStorage.removeItem("HideInfo");
 
     round = 0;
     seed = 0;
     playerIndex = 0;
     HandPower = 0;
     firstround = true;
+    hideCheck = false;
+    HideInfo = false;
 
     chips.innerHTML = 50;
     document.getElementById("round").innerHTML = 0;
@@ -329,7 +352,10 @@ function HandEval(hand = JSON.parse(localStorage.getItem("playerCards"))) {
 }
 
 function HideHand() {
-    localStorage.setItem("HideInfoStat", HideInfo);
+    if (round === 0 || !hideCheck || !playerCards){
+        alert("You Can't hide or show your hand before starting the game");
+        return;
+    }
     if (HideInfo === false){
         document.getElementById("player-cards").innerHTML = `
             <div class="playing-card red"></div>
@@ -341,11 +367,13 @@ function HideHand() {
         document.getElementById("HandP").innerHTML = "Hand Power: ";
         console.log(playerCards);
         HideInfo = true;
+        localStorage.setItem("HideInfo", HideInfo);
     }
     else{
         DisplayCards(playerCards);
         document.getElementById("HandP").innerHTML = `Hand Power: ${HandPower}`;
         console.log(playerCards);
         HideInfo = false;
+        localStorage.setItem("HideInfo", HideInfo);
     }
 }
