@@ -365,14 +365,12 @@ function HideHand() {
             <div class="playing-card red"></div>
         `;
         document.getElementById("HandP").innerHTML = "Hand Power: ";
-        console.log(playerCards);
         HideInfo = true;
         localStorage.setItem("HideInfo", HideInfo);
     }
     else{
         DisplayCards(playerCards);
         document.getElementById("HandP").innerHTML = `Hand Power: ${HandPower}`;
-        console.log(playerCards);
         HideInfo = false;
         localStorage.setItem("HideInfo", HideInfo);
     }
